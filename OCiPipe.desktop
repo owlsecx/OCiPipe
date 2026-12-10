@@ -1,0 +1,13 @@
+#!/usr/bin/env xdg-open
+
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=OCiPipe
+Comment=Offline CI/CD pipeline security linter (GitHub Actions, GitLab, Bitbucket, Azure, Drone)
+Exec=OCiPipe
+Icon=/usr/share/icons/Owl.png
+Terminal=true
+Categories=OScan;
+Keywords=OCiPipe;owlsec;security;cicd;github-actions;gitlab;pipeline;sarif;
+StartupNotify=true

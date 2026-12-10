@@ -1,59 +1,185 @@
-# 🦉 OCiPipe
+<h1 align="center">🦉 OCiPipe</h1>
+
+<p align="center"><b>Offline CI/CD Pipeline Security Linter</b><br/>
+GitHub Actions · GitLab CI · Bitbucket · Azure Pipelines · Drone · supply chain · injection · SARIF</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Linux-0a0c10?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Category-OScan-blue?style=flat-square"/>
-  <img src="https://img.shields.io/badge/License-Proprietary-orange?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Part%20of-OwlSec%20Toolkit-7b5ea7?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Version-1.0.0-cyan?style=flat-square"/>
+  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Category-OScan-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/License-GPL--3.0-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Python-3.8%2B-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Deps-stdlib%20only-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Version-1.0-0a0a0a?style=flat-square&labelColor=b30000"/>
 </p>
 
-> **OCiPipe** — Offline CI/CD Pipeline Security Linter
+<p align="center">
+  <a href="https://github.com/owlsecx/OCiPipe/releases/tag/v1.0"><b>⬇️ Download v1.0</b></a> ·
+  <a href="https://owlsec.org"><b>owlsec.org</b></a>
+</p>
 
 ---
 
-> ⚠️ **AUTHORISED USE ONLY** — Use only on systems you own or have explicit written permission to test. Unauthorised use is illegal.
+> ⚠️ **AUTHORISED USE ONLY** — Scan only repositories and pipelines you own or are authorised to assess. OCiPipe is offline and read-only: it never clones, runs or contacts anything. Unauthorised use is illegal.
 
 ---
 
 ## 📌 Overview
 
-OCiPipe is an offline, read-only security linter for CI/CD pipelines, supporting GitHub Actions, GitLab CI, Bitbucket, Azure Pipelines and Drone plus a generic shell analyzer. A stdlib YAML-lite parser with line tracking feeds taint analysis that follows untrusted context through env and outputs into shell commands to catch second-order injection. Findings map to CWE, MITRE ATT&CK and OWASP CICD-SEC with a score and grade, and it never executes or modifies pipelines.
+> 🔓 **OCiPipe is fully open source.** The complete source code is published in this
+> repository under the GNU GPL-3.0. Nothing is hidden: read it, build it, audit it.
+
+OCiPipe audits CI/CD pipeline definitions for supply-chain and injection risks:
+unpinned third-party actions/images, dangerous triggers (e.g.
+`pull_request_target`), secrets exposed to forks or logs, over-broad token
+permissions, and shell-command injection from untrusted inputs. It supports
+GitHub Actions, GitLab CI, Bitbucket Pipelines, Azure Pipelines and Drone, grades
+the result and suppresses noise with file-context awareness.
+
+---
+
+## 💭 Why I built this
+
+CI pipelines run with tokens and secrets and will happily execute whatever a
+pull request puts in a branch name — and every platform encodes those footguns
+differently. The classic ones (unpinned `uses:`, `pull_request_target` + checkout
+of untrusted code, `${{ github.event.* }}` interpolated into `run:`) are easy to
+miss by eye. I wanted one offline auditor that parses whichever CI YAML a repo
+uses, checks the same supply-chain and injection questions across all of them,
+and grades it — without cloning or running anything. That is OCiPipe.
 
 ---
 
 ## ✨ Features
 
-- Engines for GitHub Actions, GitLab CI, Bitbucket, Azure and Drone
-- Stdlib YAML-lite parser (anchors, merge keys, flow, block scalars) with line tracking
-- Taint tracking of untrusted context → env → outputs → shell (pwn-request, injection)
-- Action/image pinning and secrets checks
-- CWE / MITRE ATT&CK / OWASP CICD-SEC mapping with inline suppression and scoring
-- Export TXT/MD/JSON/CSV/SARIF with CI fail-on gates
+- Engines for **GitHub Actions**, **GitLab CI**, **Bitbucket**, **Azure Pipelines**, **Drone**
+- **Unpinned action/image** detection (supply chain)
+- **Dangerous triggers** and fork-secret exposure
+- **Token-permission** over-scope and **command-injection** from untrusted context
+- Generic **shell analyzer**, secret detection + redaction
+- Findings with suppressions and file context; weighted grade
+- `--demo` (weak-vs-hardened repos) self-test
+- Exports TXT / JSON / CSV / SARIF; interactive menu + CLI
 
 ---
 
 ## ⚙️ Requirements
 
 - **Linux**
-- **No Python installation needed** — runs as a standalone executable
+- Prebuilt binary: no Python needed
+- From source: Python 3.8+ (standard library only)
+
+---
+
+## 📥 Install / Download
+
+**Prebuilt Linux x86-64 binary** — download `OCiPipe` from the
+[v1.0 release](https://github.com/owlsecx/OCiPipe/releases/tag/v1.0):
+
+```bash
+chmod +x OCiPipe
+./OCiPipe --help
+```
+
+**From source:**
+
+```bash
+git clone https://github.com/owlsecx/OCiPipe.git
+cd OCiPipe
+python3 -m ocipipe --help        # run in place
+pip install .                  # or install the `OCiPipe` command
+```
 
 ---
 
 ## 🚀 Usage
 
 ```bash
-./OCiPipe --path ./.github/workflows/
-./OCiPipe -p .gitlab-ci.yml --format sarif -o report.sarif --fail-on high
-./OCiPipe --demo
-./OCiPipe --help
+OCiPipe                                         # interactive menu
+OCiPipe --path .                                # scan a repo (auto-detect platforms)
+OCiPipe --path .github/workflows/ci.yml         # scan one file
+OCiPipe --path . --platform gitlab              # force a platform
+OCiPipe --path . --min-severity high            # hide medium / low / info
+OCiPipe --path . -f sarif -o oci.sarif --fail-on high
+OCiPipe --path . --score                        # score and grade only
+OCiPipe --path . --disable GHA-026,GEN-005      # disable rules
+OCiPipe --list-rules
+OCiPipe --explain GHA-001
+OCiPipe --demo                                  # built-in self-test
+OCiPipe --version
 ```
+
+Exit codes: `0` ok · `1` error · `2` `--fail-on` threshold reached · `3` self-test failed.
+Inline suppression: `# ocipipe: ignore RULE-ID` (line) or `# ocipipe: ignore-file RULE-ID`.
+
+`--help` lists every option.
+
+---
+
+## 🗂️ Project layout
+
+A Python package (`ocipipe/`):
+
+```
+LICENSE
+README.md
+pyproject.toml
+.gitignore
+OCiPipe.desktop
+ocipipe/
+ocipipe/__init__.py
+ocipipe/__main__.py
+ocipipe/ansi_colour_system.py
+ocipipe/azure_pipelines_engine.py
+ocipipe/bitbucket_pipelines_engine.py
+ocipipe/cli_mode.py
+ocipipe/configuration.py
+ocipipe/drone_ci_engine.py
+ocipipe/entry_point.py
+ocipipe/exports.py
+ocipipe/findings_suppressions_file_context.py
+ocipipe/generic_shell_analyzer.py
+ocipipe/github_actions_engine.py
+ocipipe/gitlab_ci_engine.py
+ocipipe/interactive_modules.py
+ocipipe/menu.py
+ocipipe/platform_detection_scan_orchestration.py
+ocipipe/rendering.py
+ocipipe/rule_catalogue.py
+ocipipe/rule_registry.py
+ocipipe/save_clipboard.py
+ocipipe/scoring.py
+ocipipe/secret_detection_redaction.py
+ocipipe/self_test_demo_weak_vs_hardened_repositories.py
+ocipipe/severity_model.py
+ocipipe/ui_primitives.py
+ocipipe/yaml_lite_parser_stdlib_line_tracking.py
+```
+
+---
+
+## 🔍 Transparency
+
+OCiPipe is fully open source: the complete code is in this repository, so you can read
+exactly what it does. **No telemetry, no analytics, no licence check-in.** It uses only the Python standard library.
+Verify it yourself — read the source.
+
+Release signing, GPL compliance and vulnerability reporting:
+[**TRUST.md**](https://github.com/owlsecx/owl-os/blob/main/TRUST.md)
+
+---
+
+## 🤝 Feedback
+
+Found a bug or have an idea? Open an
+[issue](https://github.com/owlsecx/OCiPipe/issues). Pull requests are welcome.
 
 ---
 
 ## 📦 Part of OwlSec Toolkit
 
-This tool is part of the **OwlSec** suite — a collection of 275+ security and privacy tools.
+OCiPipe is part of the **OwlSec Toolkit**: 275+ original security and privacy tools,
+shipped in [Owl OS](https://github.com/owlsecx/owl-os).
 
 🔗 [owlsec.org](https://owlsec.org)
 
@@ -61,31 +187,6 @@ This tool is part of the **OwlSec** suite — a collection of 275+ security and 
 
 ## ©️ License
 
-Proprietary — © 2026 Owlsec LLC. All rights reserved.
+© 2026 Khaled.s.Haddad / Owlsec LLC
 
-*Tools are distributed as pre-built executables. Source code is proprietary.*
-
----
-
-## 🔍 Verification & Transparency
-
-This tool is closed-source. These files let you see exactly what is inside it,
-without the source:
-
-- [`SBOM.cdx.json`](SBOM.cdx.json) — CycloneDX inventory: SHA-256 of this
-  binary, bundled CPython version, and every bundled library with its exact
-  version and license. Feed it to Grype, Trivy or Dependency-Track to audit
-  our dependencies for CVEs yourself.
-- [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) — the full license text
-  of every third-party component, extracted from this binary.
-
-**No telemetry, no analytics, no licence check-in.** This tool does not phone
-home. Verify that claim yourself:
-
-```bash
-sudo strace -f -e trace=network ./OCiPipe --help   # watch every network call
-firejail --net=none ./OCiPipe --help               # deny the network entirely
-```
-
-Release signing, GPL compliance and vulnerability reporting:
-[**TRUST.md**](https://github.com/owlsecx/owl-os/blob/main/TRUST.md)
+Released under the [GNU General Public License v3.0](LICENSE).
