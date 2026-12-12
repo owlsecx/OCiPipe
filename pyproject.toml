@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ocipipe"
-version = "1.0.1"
+version = "1.0"
 description = "Offline CI/CD pipeline security auditor (GitHub Actions, GitLab, Bitbucket, Azure, Drone)"
 readme = "README.md"
 requires-python = ">=3.8"
